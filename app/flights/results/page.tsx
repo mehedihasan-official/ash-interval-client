@@ -6,7 +6,11 @@
 // doesn't wait on the network to toggle a checkbox.
 import { searchFlights, type FlightSearchParams } from "@/lib/api/flights";
 import { saveFlightDraft } from "@/lib/flightDraft";
-import type { Flight, TripType } from "@/lib/types/flight";
+import {
+  getFlightDiscountPercent,
+  type Flight,
+  type TripType,
+} from "@/lib/types/flight";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { FaArrowRight, FaChevronDown, FaChevronUp } from "react-icons/fa";
@@ -497,7 +501,7 @@ const FlightResultCard = ({
             ${flight.pricing.discountedPrice.toFixed(2)}
           </p>
           <p className="text-xs text-green-600 dark:text-green-400 font-semibold">
-            23% Member Savings
+            {getFlightDiscountPercent(flight.pricing)}% Member Savings
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
             {TRIP_PRICE_LABEL[tripType]}

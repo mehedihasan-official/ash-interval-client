@@ -2,16 +2,13 @@
 
 // Flight detail page. Reads the in-progress booking from sessionStorage
 // (populated by the results page's Select button), lets the member pick
-// cash vs points, then hands off to /flights/passengers. The fare starts
-// from `flight.pricing` on the server response and is re-priced at the
-// current member discount (see withMemberDiscount) before it is shown and
-// saved back to the draft for the following steps.
+// cash vs points, then hands off to /flights/passengers. It uses the
+// server-provided fare unchanged so it matches the selected search result.
 import { loadFlightDraft, updateFlightDraft } from "@/lib/flightDraft";
 import type { FlightDraft } from "@/lib/flightDraft";
 import {
-  FLIGHT_MEMBER_DISCOUNT_RATE,
   fareWeightForParty,
-  withMemberDiscount,
+  getFlightDiscountPercent,
   type TripType,
 } from "@/lib/types/flight";
 import { useRouter } from "next/navigation";
@@ -82,9 +79,9 @@ const FlightDetailPage = () => {
 
   const { flight } = draft;
   const totalTravelers = draft.adults + draft.children + draft.infants;
-  // Re-priced at the current member discount so every figure on this page
-  // (and the draft handed to the next steps) agrees with the discount shown.
-  const pricing = withMemberDiscount(flight.pricing);
+  // The selected flight already carries the authoritative server quote.
+  const pricing = flight.pricing;
+  const discountPercent = getFlightDiscountPercent(pricing);
 
   // pricing is one traveler's fare for the whole itinerary; the party
   // total scales it by who's actually flying.
@@ -206,7 +203,7 @@ const FlightDetailPage = () => {
                   value={formatMoney(pricing.retailPrice)}
                 />
                 <FareRow
-                  label={`Member discount (${Math.round(FLIGHT_MEMBER_DISCOUNT_RATE * 100)}%)`}
+                  label={`Member discount (${discountPercent}%)`}
                   value={`-${formatMoney(pricing.retailPrice - pricing.discountedPrice)}`}
                   highlight
                 />
