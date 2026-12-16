@@ -4,6 +4,7 @@
 // query param) so a refresh or share-link still resolves the booking
 // out of the database instead of relying on client-side draft state.
 import { getFlightBookingByReference } from "@/lib/api/flights";
+import { formatIsoDate } from "@/lib/dateFormat";
 import type { FlightBooking } from "@/lib/types/flight";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -15,14 +16,12 @@ const formatMoney = (value: number) =>
 
 const formatDate = (iso: string) => {
   if (!iso) return "-";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("en-US", {
+  return formatIsoDate(iso, {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
-  });
+  }, "en-US");
 };
 
 const ConfirmationInner = () => {

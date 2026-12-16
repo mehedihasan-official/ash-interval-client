@@ -5,6 +5,7 @@
 // Every filter is client-side after the initial fetch so the member
 // doesn't wait on the network to toggle a checkbox.
 import { searchFlights, type FlightSearchParams } from "@/lib/api/flights";
+import { formatIsoDate } from "@/lib/dateFormat";
 import { saveFlightDraft } from "@/lib/flightDraft";
 import {
   getFlightDiscountPercent,
@@ -54,13 +55,12 @@ function parseSearch(params: URLSearchParams): ParsedSearch {
 
 const formatDate = (iso: string) => {
   if (!iso) return "Any date";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Any date";
-  return date.toLocaleDateString("en-US", {
+  const date = formatIsoDate(iso, {
     weekday: "long",
     month: "long",
     day: "numeric",
-  });
+  }, "en-US");
+  return date === "-" ? "Any date" : date;
 };
 
 const FlightResultsInner = () => {

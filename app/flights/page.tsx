@@ -5,6 +5,7 @@
 // to /flights/results with the search encoded as query params (so the
 // results page can be shared, refreshed, or deep-linked to).
 import AirportAutocomplete from "@/components/flights/AirportAutocomplete";
+import { getLocalIsoDate } from "@/lib/dateFormat";
 import { useAuth } from "@/lib/providers/AuthProvider";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -18,10 +19,6 @@ const CABIN_CLASSES = [
   "Business",
   "First",
 ] as const;
-
-// Yields today's date in the format the native date input expects
-// (yyyy-mm-dd) so the min= attribute blocks past dates on all browsers.
-const todayIsoDate = () => new Date().toISOString().slice(0, 10);
 
 const FlightsSearchPage = () => {
   const router = useRouter();
@@ -170,7 +167,7 @@ const FlightsSearchPage = () => {
               <input
                 type="date"
                 value={departureDate}
-                min={todayIsoDate()}
+                min={getLocalIsoDate()}
                 onChange={(event) => setDepartureDate(event.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 dark:border-white/10 rounded-lg bg-white dark:bg-[#0f172a] text-gray-800 dark:text-white focus:outline-none focus:border-[#0077be]"
               />
@@ -183,7 +180,7 @@ const FlightsSearchPage = () => {
                 <input
                   type="date"
                   value={returnDate}
-                  min={departureDate || todayIsoDate()}
+                  min={departureDate || getLocalIsoDate()}
                   onChange={(event) => setReturnDate(event.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 dark:border-white/10 rounded-lg bg-white dark:bg-[#0f172a] text-gray-800 dark:text-white focus:outline-none focus:border-[#0077be]"
                 />

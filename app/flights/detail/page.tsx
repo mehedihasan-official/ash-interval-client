@@ -5,6 +5,7 @@
 // cash vs points, then hands off to /flights/passengers. It uses the
 // server-provided fare unchanged so it matches the selected search result.
 import { loadFlightDraft, updateFlightDraft } from "@/lib/flightDraft";
+import { formatIsoDate } from "@/lib/dateFormat";
 import type { FlightDraft } from "@/lib/flightDraft";
 import {
   fareWeightForParty,
@@ -31,14 +32,13 @@ const TRIP_FARE_LABEL: Record<TripType, string> = {
 
 const formatDate = (iso: string) => {
   if (!iso) return "Any date";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Any date";
-  return date.toLocaleDateString("en-US", {
+  const date = formatIsoDate(iso, {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
-  });
+  }, "en-US");
+  return date === "-" ? "Any date" : date;
 };
 
 const FlightDetailPage = () => {
